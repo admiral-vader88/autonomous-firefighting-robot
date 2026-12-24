@@ -1,0 +1,9 @@
+Visualization Manager:
+  Displays:
+    - Name: RobotModel
+      Type: robot_model
+      Enabled: true
+      Robot Description: robot_description
+    - Name: Grid
+      Type: grid
+      Enabled: true

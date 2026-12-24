@@ -1,0 +1,28 @@
+<launch>
+  <!-- Set TurtleBot3 Model -->
+  <arg name="turtlebot3_model" default="burger"/>
+
+  <!-- Launch Gazebo with an Empty World -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find turtlebot3_gazebo)/worlds/turtlebot3_house.world"/>
+  </include>
+
+  <!-- Spawn Firebot in Gazebo -->
+  <node name="spawn_firebot" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(find firebot_description)/models/firebot.sdf -model firebot"
+        output="screen"/>
+
+  <!-- Spawn the throwing arm (a separate model) -->
+  <node name="spawn_arm" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(find firebot_description)/models/arm.sdf -model arm_model -x 0.5 -z 0.2"
+        output="screen"/>
+
+  <!-- Spawn Fire in Gazebo -->
+  <node name="spawn_fire" pkg="gazebo_ros" type="spawn_model"
+        args="-sdf -file $(find firebot_description)/models/fire.sdf -model fire"
+        output="screen"/>
+
+  <!-- Run Fire Navigation Script -->
+  <node name="fire_navigation" pkg="firebot_description" type="fire_navigation.py"
+        output="screen" launch-prefix="python3"/>
+</launch>

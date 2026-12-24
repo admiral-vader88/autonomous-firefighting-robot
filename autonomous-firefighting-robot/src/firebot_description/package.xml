@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>firebot_description</name>
+  <version>0.0.0</version>
+  <description>Firebot model, world, launch file and control scripts</description>
+
+  <maintainer email="pranavjh@umich.edu">Pranav Jha</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>geometry_msgs</depend>
+  <depend>roscpp</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>urdf</depend>
+
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>firebot_control</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>turtlebot3_gazebo</exec_depend>
+
+  <export>
+    <!-- Lets Gazebo resolve model://firebot_description/... -->
+    <gazebo_ros gazebo_model_path="${prefix}/.."/>
+  </export>
+</package>

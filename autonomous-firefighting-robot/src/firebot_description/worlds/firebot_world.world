@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="firebot_world">
+    
+    <!-- Lighting -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Ground Plane -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- Fire Model -->
+    <model name="fire">
+      <static>false</static>
+      <pose>2 0 0.15 0 0 0</pose>  <!-- Adjust fireball position -->
+      
+      <link name="fire_link">
+        
+        <!-- Visual Representation -->
+        <visual name="fire_visual">
+          <geometry>
+            <sphere>
+              <radius>0.3</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 0.3 0.3 1</ambient>
+            <diffuse>1 0 0 1</diffuse>
+            <emissive>1 0.2 0.2 1</emissive>
+          </material>
+        </visual>
+
+        <!-- Collision Properties -->
+        <collision name="fire_collision">
+          <geometry>
+            <sphere>
+              <radius>0.3</radius>
+            </sphere>
+          </geometry>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+          </surface>
+        </collision>
+
+        <!-- Physics (Optional) -->
+        <inertial>
+          <mass>0.1</mass>
+          <inertia>
+            <ixx>0.001</ixx>
+            <iyy>0.001</iyy>
+            <izz>0.001</izz>
+          </inertia>
+        </inertial>
+
+      </link>
+
+      <!-- Fire Plugin -->
+      <plugin name="fire_plugin" filename="libfire_plugin.so"/>
+    
+    </model>
+
+  </world>
+</sdf>
+

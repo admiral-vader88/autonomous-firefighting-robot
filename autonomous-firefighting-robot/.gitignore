@@ -1,0 +1,21 @@
+# catkin output
+build/
+devel/
+install/
+logs/
+.catkin_tools/
+.catkin_workspace
+/src/CMakeLists.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# Model weights and recordings
+*.pt
+*.bag
+
+# Editors
+.vscode/
+.idea/
+.DS_Store

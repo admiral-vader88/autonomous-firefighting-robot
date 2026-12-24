@@ -1,0 +1,22 @@
+<sdf version="1.6">
+  <model name="fire">
+    <static>true</static>
+    <link name="fire_link">
+      <visual name="fire_visual">
+        <geometry>
+          <sphere>
+            <radius>0.3</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <script>
+            <uri>model://fire/materials/scripts</uri>
+            <name>Gazebo/Fire</name>
+          </script>
+          <emissive>1 0.3 0.1 1</emissive>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
+
