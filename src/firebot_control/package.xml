@@ -5,7 +5,7 @@
   <description>Fire control plugin for Gazebo</description>
 
   <maintainer email="pranavjh@umich.edu">Pranav Jha</maintainer>
-  <license>All rights reserved</license>
+  <license>MIT</license>
 
   <buildtool_depend>catkin</buildtool_depend>
 

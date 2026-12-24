@@ -6,19 +6,21 @@ A ROS Noetic and Gazebo project for a robot designed to find a fire with its cam
 
 *The robot's body, throwing arm and ball, rendered from the meshes in this repo.*
 
-Related paper: [Autonomous Firefighting Robot with Catapult-Based Suppression in ROS-Gazebo Environment](https://link.springer.com/chapter/10.1007/978-3-032-19529-6_24) (HITA 2025).
+**Authors:** Pranav Jha, Tanishq Khurana and Rohit Mittal, Department of IoT & Intelligent Systems, Manipal University Jaipur
+
+**Paper:** [Autonomous Firefighting Robot with Catapult-Based Suppression in ROS-Gazebo Environment](https://link.springer.com/chapter/10.1007/978-3-032-19529-6_24), HITA 2025
 
 ## What's here
 
 | Part | Files |
 |:--|:--|
-| Robot model: body, eight wheels, ball, LiDAR, camera | `firebot_description/models/firebot.sdf` |
-| Throwing arm | `firebot_description/models/arm.sdf` |
-| Blender meshes | `firebot_description/meshes/` |
-| Obstacle avoidance from LiDAR | `firebot_description/scripts/collision_avoidance.py` |
-| Camera-based fire detection and approach | `firebot_description/scripts/fire_navigation.py` |
-| Gazebo plugin that places the fire and removes it on a hit | `firebot_control/src/fire_plugin.cpp` |
-| Gazebo plugin that ends the run on contact with the fire | `firebot_control/src/fire_extinguish.cpp` |
+| Robot model: body, eight wheels, ball, LiDAR, camera | `src/firebot_description/models/firebot.sdf` |
+| Throwing arm | `src/firebot_description/models/arm.sdf` |
+| Blender meshes | `src/firebot_description/meshes/` |
+| Obstacle avoidance from LiDAR | `src/firebot_description/scripts/collision_avoidance.py` |
+| Camera-based fire detection and approach | `src/firebot_description/scripts/fire_navigation.py` |
+| Gazebo plugin that places the fire and removes it on a hit | `src/firebot_control/src/fire_plugin.cpp` |
+| Gazebo plugin that ends the run on contact with the fire | `src/firebot_control/src/fire_extinguish.cpp` |
 
 ## Setup
 
@@ -53,3 +55,7 @@ Work in progress. Still to be connected in this repo:
 - [ ] Joints that hold the arm, ball and sensors to the body
 - [ ] The throw itself
 - [ ] SLAM navigation
+
+## License
+
+[MIT](LICENSE)
