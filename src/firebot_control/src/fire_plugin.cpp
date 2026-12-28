@@ -1,61 +1,78 @@
+// Places the fire in the world and removes it once it has been hit.
+
+#include <functional>
+#include <memory>
+
+#include <gazebo/common/common.hh>
 #include <gazebo/gazebo.hh>
 #include <gazebo/physics/physics.hh>
-#include <gazebo/common/common.hh>
+#include <ros/callback_queue.h>
 #include <ros/ros.h>
+#include <std_msgs/Bool.h>
 #include <std_msgs/String.h>
 
 namespace gazebo
 {
-  class FirePlugin : public ModelPlugin
+class FirePlugin : public ModelPlugin
+{
+public:
+  ~FirePlugin()
   {
-  private:
-    physics::ModelPtr model;
-    event::ConnectionPtr updateConnection;
-    ignition::math::Vector3d firePosition;
-    ros::NodeHandle nh;
-    ros::Subscriber fireballSub;
+    updateConnection.reset();
+    if (nh)
+      nh->shutdown();
+  }
 
-  public:
-    FirePlugin() : ModelPlugin() {}
-
-    void Load(physics::ModelPtr _parent, sdf::ElementPtr /*_sdf*/)
+  void Load(physics::ModelPtr _parent, sdf::ElementPtr /*_sdf*/) override
+  {
+    if (!ros::isInitialized())
     {
-      model = _parent;
-      updateConnection = event::Events::ConnectWorldUpdateBegin(
-          std::bind(&FirePlugin::OnUpdate, this));
-
-      fireballSub = nh.subscribe("/firebot/fireball_hit", 10, &FirePlugin::OnFireballHit, this);
-
-      SpawnFire();
+      gzerr << "FirePlugin needs ROS. Start Gazebo with gazebo_ros.\n";
+      return;
     }
+    model = _parent;
 
-    void SpawnFire()
-    {
-      // Randomly place fire in the environment
-      double x = (rand() % 10 - 5) * 1.0;
-      double y = (rand() % 10 - 5) * 1.0;
-      double z = 0.1; // Keep it at ground level
-      firePosition.Set(x, y, z);
+    nh.reset(new ros::NodeHandle("firebot"));
+    nh->setCallbackQueue(&queue);
+    burningPub = nh->advertise<std_msgs::Bool>("fire_burning", 1, true);
+    hitSub = nh->subscribe("fireball_hit", 10, &FirePlugin::OnFireballHit, this);
+    SetBurning(true);
 
-      model->SetWorldPose(ignition::math::Pose3d(firePosition, ignition::math::Quaterniond(0, 0, 0)));
-      ROS_INFO("🔥 Fire spawned at: (%f, %f, %f)", x, y, z);
-    }
+    const auto p = model->WorldPose().Pos();
+    ROS_INFO("Fire burning at (%.1f, %.1f)", p.X(), p.Y());
 
-    void OnFireballHit(const std_msgs::String::ConstPtr &msg)
-    {
-      if (msg->data == "hit")
-      {
-        ROS_INFO("💥 Fireball hit fire! Removing fire...");
-        model->SetWorldPose(ignition::math::Pose3d(0, 0, -10, 0, 0, 0)); // Move fire underground
-      }
-    }
+    updateConnection = event::Events::ConnectWorldUpdateBegin(
+        std::bind(&FirePlugin::OnUpdate, this));
+  }
 
-    void OnUpdate()
-    {
-      // Fire stays in place until hit
-    }
-  };
+private:
+  void SetBurning(bool b)
+  {
+    burning = b;
+    std_msgs::Bool msg;
+    msg.data = b;
+    burningPub.publish(msg);
+  }
 
-  GZ_REGISTER_MODEL_PLUGIN(FirePlugin)
-}
+  void OnFireballHit(const std_msgs::String::ConstPtr &msg)
+  {
+    if (!burning || msg->data != "hit")
+      return;
+    ROS_INFO("Extinguisher ball hit the fire. Fire is out.");
+    SetBurning(false);
+    model->SetWorldPose(ignition::math::Pose3d(0, 0, -10, 0, 0, 0));  // move it underground
+  }
 
+  void OnUpdate() { queue.callAvailable(); }
+
+  physics::ModelPtr model;
+  event::ConnectionPtr updateConnection;
+  std::unique_ptr<ros::NodeHandle> nh;
+  ros::CallbackQueue queue;
+  ros::Subscriber hitSub;
+  ros::Publisher burningPub;
+  bool burning = false;
+};
+
+GZ_REGISTER_MODEL_PLUGIN(FirePlugin)
+}  // namespace gazebo

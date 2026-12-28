@@ -1,0 +1,6 @@
+# Throw the loaded ball so that it lands on a target straight ahead.
+float64 distance   # metres from the robot's centre to the target
+float64 height     # height of the target above the ground, in metres
+---
+bool success
+string message

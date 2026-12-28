@@ -1,9 +1,46 @@
 Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 48; 48; 48
   Displays:
-    - Name: RobotModel
-      Type: robot_model
+    - Class: rviz/Grid
+      Name: Grid
       Enabled: true
-      Robot Description: robot_description
-    - Name: Grid
-      Type: grid
+    - Class: rviz/Map
+      Name: Map
+      Topic: /map
       Enabled: true
+      Alpha: 0.8
+    - Class: rviz/LaserScan
+      Name: LiDAR
+      Topic: /scan
+      Enabled: true
+      Size (m): 0.05
+      Color Transformer: FlatColor
+      Color: 255; 203; 5
+    - Class: rviz/Path
+      Name: Planned path
+      Topic: /move_base/NavfnROS/plan
+      Enabled: true
+      Color: 70; 181; 196
+    - Class: rviz/Polygon
+      Name: Footprint
+      Topic: /move_base/local_costmap/footprint
+      Enabled: true
+      Color: 255; 122; 89
+    - Class: rviz/Image
+      Name: Fire detections
+      Image Topic: /firebot/detections_image
+      Enabled: true
+  Tools:
+    - Class: rviz/MoveCamera
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+  Views:
+    Current:
+      Class: rviz/TopDownOrtho
+      Name: Top down
+      Scale: 60
+      X: 0
+      Y: 0

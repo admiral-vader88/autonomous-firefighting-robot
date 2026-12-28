@@ -1,46 +1,64 @@
+// Contact sensor on the fire: reports when an extinguisher ball touches it.
+
+#include <functional>
+#include <memory>
+#include <string>
+
+#include <gazebo/common/common.hh>
 #include <gazebo/gazebo.hh>
 #include <gazebo/physics/physics.hh>
-#include <gazebo/common/common.hh>
 #include <gazebo/sensors/sensors.hh>
 #include <ros/ros.h>
+#include <std_msgs/String.h>
 
 namespace gazebo
 {
-  class FireExtinguishPlugin : public SensorPlugin
+class FireExtinguishPlugin : public SensorPlugin
+{
+public:
+  void Load(sensors::SensorPtr _sensor, sdf::ElementPtr /*_sdf*/) override
   {
-  private:
-    sensors::ContactSensorPtr sensor;
-    physics::WorldPtr world;
-    event::ConnectionPtr updateConnection;
-
-  public:
-    FireExtinguishPlugin() {}
-
-    void Load(sensors::SensorPtr _sensor, sdf::ElementPtr /*_sdf*/)
+    sensor = std::dynamic_pointer_cast<sensors::ContactSensor>(_sensor);
+    if (!sensor)
     {
-      this->sensor = std::dynamic_pointer_cast<sensors::ContactSensor>(_sensor);
-      if (!this->sensor)
+      gzerr << "FireExtinguishPlugin requires a ContactSensor.\n";
+      return;
+    }
+    if (!ros::isInitialized())
+    {
+      gzerr << "FireExtinguishPlugin needs ROS. Start Gazebo with gazebo_ros.\n";
+      return;
+    }
+    nh.reset(new ros::NodeHandle("firebot"));
+    hitPub = nh->advertise<std_msgs::String>("fireball_hit", 10);
+    updateConnection = sensor->ConnectUpdated(
+        std::bind(&FireExtinguishPlugin::OnContact, this));
+    sensor->SetActive(true);
+  }
+
+private:
+  void OnContact()
+  {
+    const auto contacts = sensor->Contacts();
+    for (int i = 0; i < contacts.contact_size(); ++i)
+    {
+      const auto &c = contacts.contact(i);
+      if (c.collision1().find("fire_ball") != std::string::npos ||
+          c.collision2().find("fire_ball") != std::string::npos)
       {
-        gzerr << "FireExtinguishPlugin requires a ContactSensor.\n";
+        std_msgs::String msg;
+        msg.data = "hit";
+        hitPub.publish(msg);
         return;
       }
-
-      this->world = physics::get_world(this->sensor->WorldName());
-      this->sensor->SetActive(true);
-
-      this->updateConnection = this->sensor->ConnectUpdated(std::bind(&FireExtinguishPlugin::OnContact, this));
     }
+  }
 
-    void OnContact()
-    {
-      // Updates arrive even when nothing is touching the fire
-      if (this->sensor->Contacts().contact_size() == 0)
-        return;
+  sensors::ContactSensorPtr sensor;
+  event::ConnectionPtr updateConnection;
+  std::unique_ptr<ros::NodeHandle> nh;
+  ros::Publisher hitPub;
+};
 
-      ROS_INFO("Fire Extinguished! Ending Simulation...");
-      this->world->SetPaused(true);
-    }
-  };
-
-  GZ_REGISTER_SENSOR_PLUGIN(FireExtinguishPlugin)
-}
+GZ_REGISTER_SENSOR_PLUGIN(FireExtinguishPlugin)
+}  // namespace gazebo

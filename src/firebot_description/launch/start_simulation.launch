@@ -1,28 +1,53 @@
 <launch>
-  <!-- Set TurtleBot3 Model -->
-  <arg name="turtlebot3_model" default="burger"/>
+  <arg name="gui" default="true" doc="Open the Gazebo window"/>
+  <arg name="rviz" default="false" doc="Open RViz with the map, scan and camera"/>
+  <arg name="mission" default="true" doc="Look for the fire and put it out"/>
+  <arg name="world" default="$(find firebot_description)/worlds/firebot_world.world"/>
+  <arg name="weights" default="$(find firebot_description)/weights/fire_sim.pt"/>
+  <arg name="fire_x" default="2.8"/>
+  <arg name="fire_y" default="2.9"/>
+  <arg name="x" default="-3.2"/>
+  <arg name="y" default="-1.8"/>
+  <arg name="yaw" default="0"/>
 
-  <!-- Launch Gazebo with an Empty World -->
+  <!-- Gazebo, the robot and the fire -->
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
-    <arg name="world_name" value="$(find turtlebot3_gazebo)/worlds/turtlebot3_house.world"/>
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="gui" value="$(arg gui)"/>
   </include>
+  <node name="spawn_firebot" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-sdf -file $(find firebot_description)/models/firebot.sdf -model firebot
+              -x $(arg x) -y $(arg y) -z 0.02 -Y $(arg yaw)"/>
+  <node name="spawn_fire" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-sdf -file $(find firebot_description)/models/fire.sdf -model fire
+              -x $(arg fire_x) -y $(arg fire_y)"/>
 
-  <!-- Spawn Firebot in Gazebo -->
-  <node name="spawn_firebot" pkg="gazebo_ros" type="spawn_model"
-        args="-sdf -file $(find firebot_description)/models/firebot.sdf -model firebot"
-        output="screen"/>
+  <!-- Where the sensors sit on the robot -->
+  <node name="lidar_tf" pkg="tf2_ros" type="static_transform_publisher"
+        args="0.45 0 0.25 0 0 0 base_link lidar_link"/>
+  <node name="camera_tf" pkg="tf2_ros" type="static_transform_publisher"
+        args="0.38 0 0.61 0 0.1 0 base_link camera_link"/>
 
-  <!-- Spawn the throwing arm (a separate model) -->
-  <node name="spawn_arm" pkg="gazebo_ros" type="spawn_model"
-        args="-sdf -file $(find firebot_description)/models/arm.sdf -model arm_model -x 0.5 -z 0.2"
-        output="screen"/>
+  <!-- SLAM and navigation -->
+  <node name="slam_gmapping" pkg="gmapping" type="slam_gmapping">
+    <rosparam command="load" file="$(find firebot_description)/config/gmapping.yaml"/>
+  </node>
+  <node name="move_base" pkg="move_base" type="move_base">
+    <rosparam command="load" file="$(find firebot_description)/config/move_base.yaml"/>
+    <rosparam command="load" file="$(find firebot_description)/config/costmap_common.yaml" ns="global_costmap"/>
+    <rosparam command="load" file="$(find firebot_description)/config/costmap_common.yaml" ns="local_costmap"/>
+    <rosparam command="load" file="$(find firebot_description)/config/global_costmap.yaml"/>
+    <rosparam command="load" file="$(find firebot_description)/config/local_costmap.yaml"/>
+  </node>
 
-  <!-- Spawn Fire in Gazebo -->
-  <node name="spawn_fire" pkg="gazebo_ros" type="spawn_model"
-        args="-sdf -file $(find firebot_description)/models/fire.sdf -model fire"
-        output="screen"/>
+  <!-- Fire detection and the mission -->
+  <group if="$(arg mission)">
+    <node name="fire_detector" pkg="firebot_description" type="fire_detector.py" output="screen">
+      <param name="weights" value="$(arg weights)"/>
+    </node>
+    <node name="fire_navigation" pkg="firebot_description" type="fire_navigation.py" output="screen"/>
+  </group>
 
-  <!-- Run Fire Navigation Script -->
-  <node name="fire_navigation" pkg="firebot_description" type="fire_navigation.py"
-        output="screen" launch-prefix="python3"/>
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find firebot_description)/config/firebot_rviz.rviz"/>
 </launch>

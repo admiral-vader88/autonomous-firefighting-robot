@@ -1,301 +1,365 @@
 <?xml version="1.0"?>
 <sdf version="1.6">
-  <!-- Thrower Bot -->
-  <model name="thrower_bot">
-    <static>false</static>
+  <!--
+    Firebot: +x is forwards, base_link sits on the ground under the chassis.
+    The Blender meshes share one origin, so each visual shifts its mesh into
+    the frame of its link. In the meshes, forwards is +y.
+  -->
+  <model name="firebot">
 
-    <!-- Base -->
+    <!-- Body -->
     <link name="base_link">
-      <pose>0 0 0.15 0 0 0</pose>
       <inertial>
+        <pose>0 0 0.2 0 0 0</pose>
         <mass>20</mass>
-        <inertia>
-          <ixx>1.0</ixx> <iyy>1.0</iyy> <izz>1.0</izz>
-        </inertia>
+        <inertia><ixx>0.9</ixx><iyy>0.9</iyy><izz>1.6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="base_visual">
-        <geometry>
-          <mesh>
-            <uri>model://firebot_description/meshes/body1.dae</uri>
-          </mesh>
-        </geometry>
+      <visual name="body_visual">
+        <pose>0.208 0.251 -0.147 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/body1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="base_collision">
-        <geometry>
-          <box><size>0.6 0.5 0.2</size></box>
-        </geometry>
+      <collision name="chassis_collision">
+        <pose>0 0 0.18 0 0 0</pose>
+        <geometry><box><size>0.788 0.43 0.2</size></box></geometry>
+      </collision>
+      <collision name="deck_collision">
+        <pose>0 0.006 0.4235 0 0 0</pose>
+        <geometry><box><size>0.788 0.788 0.281</size></box></geometry>
       </collision>
     </link>
 
-     <!-- Wheels (8 total) -->
-    <!-- Left Wheels -->
+    <!-- Wheels: four each side. The front and back pairs are driven. -->
     <link name="wheel_left_0">
-      <pose>-0.3 0.35 0.05 0 0 0</pose>
+      <pose>0.3375 0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_0">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_0">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_left_0" type="continuous">
+    <joint name="wheel_left_0_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_left_0</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_left_1">
-      <pose>-0.1 0.35 0.05 0 0 0</pose>
+      <pose>0.1125 0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_1">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_1">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_left_1" type="continuous">
+    <joint name="wheel_left_1_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_left_1</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_left_2">
-      <pose>0.1 0.35 0.05 0 0 0</pose>
+      <pose>-0.1125 0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_2">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_2">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_left_2" type="continuous">
+    <joint name="wheel_left_2_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_left_2</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_left_3">
-      <pose>0.3 0.35 0.05 0 0 0</pose>
+      <pose>-0.3375 0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_3">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_3">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_left_3" type="continuous">
+    <joint name="wheel_left_3_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_left_3</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
-
-    <!-- Right Wheels -->
     <link name="wheel_right_0">
-      <pose>-0.3 -0.35 0.05 0 0 0</pose>
+      <pose>0.3375 -0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_4">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_4">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_right_0" type="continuous">
+    <joint name="wheel_right_0_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_right_0</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_right_1">
-      <pose>-0.1 -0.35 0.05 0 0 0</pose>
+      <pose>0.1125 -0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_5">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_5">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_right_1" type="continuous">
+    <joint name="wheel_right_1_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_right_1</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_right_2">
-      <pose>0.1 -0.35 0.05 0 0 0</pose>
+      <pose>-0.1125 -0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_6">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_6">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_right_2" type="continuous">
+    <joint name="wheel_right_2_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_right_2</child>
-      <axis>
-        <xyz>0 1 0</xyz>
-      </axis>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
     <link name="wheel_right_3">
-      <pose>0.3 -0.35 0.05 0 0 0</pose>
+      <pose>-0.3375 -0.258 0.108 0 0 0</pose>
       <inertial>
         <mass>1</mass>
-        <inertia>
-          <ixx>0.05</ixx> <iyy>0.05</iyy> <izz>0.05</izz>
-        </inertia>
+        <inertia><ixx>0.0033</ixx><iyy>0.0058</iyy><izz>0.0033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
       </inertial>
-      <visual name="wheel_visual_7">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <visual name="visual">
+        <pose>-0.604 1.2405 0.1045 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh></geometry>
       </visual>
-      <collision name="wheel_collision_7">
-        <geometry>
-          <mesh><uri>model://firebot_description/meshes/wheel1.dae</uri></mesh>
-        </geometry>
+      <collision name="collision">
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.108</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <!-- Grips forwards, slips sideways, so the robot can turn on the spot -->
+          <friction><ode><mu>1.0</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction>
+          <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
       </collision>
     </link>
-    <joint name="wheel_joint_right_3" type="continuous">
+    <joint name="wheel_right_3_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_right_3</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+
+    <!-- Catapult arm: pitched back 90 degrees when loaded -->
+    <link name="arm_link">
+      <pose>0.241 -0.2115 0.525 0 -1.5708 0</pose>
+      <inertial>
+        <pose>0 0 0.3 0 0 0</pose>
+        <mass>0.6</mass>
+        <inertia><ixx>0.02</ixx><iyy>0.02</iyy><izz>0.001</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="arm_visual">
+        <pose>-0.033 0.4625 -0.672 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/arm.dae</uri></mesh></geometry>
+      </visual>
+    </link>
+    <joint name="arm_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>arm_link</child>
       <axis>
-        <xyz>0 1 0</xyz>
+        <xyz expressed_in="__model__">0 1 0</xyz>
+        <use_parent_model_frame>1</use_parent_model_frame>
+        <limit><lower>-0.02</lower><upper>1.6</upper></limit>
+        <dynamics><damping>0.02</damping></dynamics>
       </axis>
     </joint>
-    
-    <!-- Fire Extinguisher Ball -->
+
+    <!-- Extinguisher ball: the catapult plugin holds it in the cup -->
     <link name="fire_ball">
-      <pose>0 0 0.2 0 0 0</pose>
-      <visual name="fire_ball_visual">
-        <geometry>
-          <mesh>
-            <uri>model://firebot_description/meshes/ball.dae</uri>
-          </mesh>
-        </geometry>
+      <pose>-0.303 -0.2115 0.463 0 0 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.0011</ixx><iyy>0.0011</iyy><izz>0.0011</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="ball_visual">
+        <pose>0.511 0.434 -0.61 0 0 -1.5708</pose>
+        <geometry><mesh><uri>model://firebot_description/meshes/ball.dae</uri></mesh></geometry>
       </visual>
       <collision name="fire_ball_collision">
-        <geometry>
-          <sphere><radius>0.1</radius></sphere>
-        </geometry>
+        <geometry><sphere><radius>0.075</radius></sphere></geometry>
+        <surface>
+          <friction><torsional><coefficient>0.5</coefficient></torsional></friction>
+        </surface>
       </collision>
-      <inertial>
-        <mass>1.0</mass>
-      </inertial>
     </link>
 
-    <!-- Sensors -->
+    <!-- LiDAR, on the front bumper -->
     <link name="lidar_link">
-      <pose>0 0 0.5 0 0 0</pose>
+      <pose>0.45 0 0.25 0 0 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.0001</ixx><iyy>0.0001</iyy><izz>0.0001</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="lidar_visual">
+        <geometry><cylinder><radius>0.04</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
       <sensor name="lidar_sensor" type="ray">
-        <ray>
-          <horizontal>
-            <samples>360</samples>
-            <min_angle>-3.1415</min_angle>
-            <max_angle>3.1415</max_angle>
-          </horizontal>
-          <range>
-            <min>0.2</min>
-            <max>8.0</max>
-          </range>
-        </ray>
         <update_rate>10</update_rate>
+        <ray>
+          <scan><horizontal>
+            <samples>361</samples><resolution>1</resolution>
+            <min_angle>-1.5708</min_angle><max_angle>1.5708</max_angle>
+          </horizontal></scan>
+          <range><min>0.12</min><max>8.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </ray>
+        <plugin name="lidar_ros" filename="libgazebo_ros_laser.so">
+          <topicName>/scan</topicName>
+          <frameName>lidar_link</frameName>
+        </plugin>
       </sensor>
     </link>
+    <joint name="lidar_joint" type="fixed"><parent>base_link</parent><child>lidar_link</child></joint>
 
+    <!-- Camera, on the front edge of the deck -->
     <link name="camera_link">
-      <pose>0 0 0.35 0 0 0</pose>
+      <pose>0.38 0 0.61 0 0.1 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.0001</ixx><iyy>0.0001</iyy><izz>0.0001</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="camera_visual">
+        <pose>-0.02 0 0 0 0 0</pose>
+        <geometry><box><size>0.03 0.09 0.05</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
       <sensor name="camera_sensor" type="camera">
+        <update_rate>10</update_rate>
         <camera>
           <horizontal_fov>1.396</horizontal_fov>
-          <image>
-            <width>640</width>
-            <height>480</height>
-            <format>R8G8B8</format>
-          </image>
-          <clip>
-            <near>0.1</near>
-            <far>10</far>
-          </clip>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>20</far></clip>
         </camera>
-        <update_rate>30</update_rate>
+        <plugin name="camera_ros" filename="libgazebo_ros_camera.so">
+          <cameraName>camera</cameraName>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>camera_link</frameName>
+          <updateRate>0</updateRate>
+          <hackBaseline>0</hackBaseline>
+          <distortionK1>0</distortionK1><distortionK2>0</distortionK2><distortionK3>0</distortionK3>
+          <distortionT1>0</distortionT1><distortionT2>0</distortionT2>
+        </plugin>
       </sensor>
     </link>
+    <joint name="camera_joint" type="fixed"><parent>base_link</parent><child>camera_link</child></joint>
+
+    <!-- Wheel drive: listens on /cmd_vel, publishes /odom and its transform -->
+    <plugin name="wheel_drive" filename="libgazebo_ros_skid_steer_drive.so">
+      <updateRate>50</updateRate>
+      <leftFrontJoint>wheel_left_0_joint</leftFrontJoint>
+      <rightFrontJoint>wheel_right_0_joint</rightFrontJoint>
+      <leftRearJoint>wheel_left_3_joint</leftRearJoint>
+      <rightRearJoint>wheel_right_3_joint</rightRearJoint>
+      <wheelSeparation>0.516</wheelSeparation>
+      <wheelDiameter>0.216</wheelDiameter>
+      <torque>20</torque>
+      <commandTopic>cmd_vel</commandTopic>
+      <odometryTopic>odom</odometryTopic>
+      <odometryFrame>odom</odometryFrame>
+      <robotBaseFrame>base_link</robotBaseFrame>
+      <broadcastTF>true</broadcastTF>
+      <covariance_x>0.0001</covariance_x>
+      <covariance_y>0.0001</covariance_y>
+      <covariance_yaw>0.01</covariance_yaw>
+    </plugin>
+
+    <plugin name="catapult" filename="libcatapult_plugin.so">
+      <balls>6</balls>
+      <max_speed>16</max_speed>
+      <release_angle>0.9</release_angle>
+      <reload_time>3</reload_time>
+    </plugin>
   </model>
 </sdf>

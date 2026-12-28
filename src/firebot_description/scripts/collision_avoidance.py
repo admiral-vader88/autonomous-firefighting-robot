@@ -1,47 +1,42 @@
 #!/usr/bin/env python3
+"""Simple wandering without a map: drive forward, turn away from obstacles.
 
+Not used by the mission. Run it on its own to check the drive and the LiDAR.
+"""
+
+import numpy as np
 import rospy
-from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import Twist
+from sensor_msgs.msg import LaserScan
+
 
 class CollisionAvoidanceBot:
     def __init__(self):
-        rospy.init_node("collision_avoidance_bot", anonymous=True)
-
-        # Publisher to control the robot's velocity
+        self.safe_distance = rospy.get_param("~safe_distance", 0.7)
+        self.turn = 0.0
         self.cmd_vel_pub = rospy.Publisher("/cmd_vel", Twist, queue_size=10)
-        
-        # Subscriber to LiDAR data
         rospy.Subscriber("/scan", LaserScan, self.lidar_callback)
 
-        # Initialize movement command
-        self.move_cmd = Twist()
-        self.rate = rospy.Rate(10)  # 10 Hz
+    def lidar_callback(self, scan):
+        ranges = np.minimum(np.array(scan.ranges), scan.range_max)
+        angles = scan.angle_min + np.arange(len(ranges)) * scan.angle_increment
 
-    def lidar_callback(self, data):
-        # Get front laser scan readings
-        min_range = min(min(data.ranges[0:30]), min(data.ranges[-30:]))  # Front obstacle distance
-        left_range = min(data.ranges[60:120])  # Left side
-        right_range = min(data.ranges[-120:-60])  # Right side
+        def nearest(low, high):
+            return ranges[(angles >= low) & (angles <= high)].min()
 
-        safe_distance = 0.5  # Minimum safe distance to obstacles
-
-        if min_range < safe_distance:  # Obstacle ahead
-            self.move_cmd.linear.x = 0  # Stop
-            if left_range > right_range:
-                self.move_cmd.angular.z = 0.5  # Turn left
-            else:
-                self.move_cmd.angular.z = -0.5  # Turn right
+        cmd = Twist()
+        if nearest(-0.7, 0.7) < self.safe_distance:
+            # Keep turning the same way until the path is clear
+            if not self.turn:
+                self.turn = 0.5 if nearest(0.7, 1.5) > nearest(-1.5, -0.7) else -0.5
+            cmd.angular.z = self.turn
         else:
-            self.move_cmd.linear.x = 0.3  # Move forward
-            self.move_cmd.angular.z = 0  # Go straight
+            self.turn = 0.0
+            cmd.linear.x = 0.3
+        self.cmd_vel_pub.publish(cmd)
 
-        self.cmd_vel_pub.publish(self.move_cmd)
-
-    def run(self):
-        while not rospy.is_shutdown():
-            self.rate.sleep()
 
 if __name__ == "__main__":
-    bot = CollisionAvoidanceBot()
-    bot.run()
+    rospy.init_node("collision_avoidance_bot")
+    CollisionAvoidanceBot()
+    rospy.spin()

@@ -19,3 +19,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# The trained fire detector belongs in the repo
+!src/firebot_description/weights/fire_sim.pt

@@ -1,35 +1,32 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(firebot_control)
 
-## Find necessary packages
 find_package(catkin REQUIRED COMPONENTS
+  message_generation
   roscpp
-  rospy
   std_msgs
 )
-
 find_package(gazebo REQUIRED)
 
-## Declare catkin package
+add_message_files(FILES FireDetection.msg)
+add_service_files(FILES Throw.srv)
+generate_messages(DEPENDENCIES std_msgs)
+
 catkin_package(
-  LIBRARIES fire_plugin fire_extinguish
-  CATKIN_DEPENDS roscpp std_msgs
-  DEPENDS gazebo
+  LIBRARIES catapult_plugin fire_plugin fire_extinguish
+  CATKIN_DEPENDS message_runtime roscpp std_msgs
 )
 
-## Include directories
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-  ${GAZEBO_INCLUDE_DIRS}
-)
+include_directories(${catkin_INCLUDE_DIRS} ${GAZEBO_INCLUDE_DIRS})
+link_directories(${GAZEBO_LIBRARY_DIRS})
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GAZEBO_CXX_FLAGS}")
 
-## Add the plugin library
-add_library(fire_plugin SHARED src/fire_plugin.cpp)
-target_link_libraries(fire_plugin ${GAZEBO_LIBRARIES} ${catkin_LIBRARIES})
+foreach(plugin catapult_plugin fire_plugin fire_extinguish)
+  add_library(${plugin} SHARED src/${plugin}.cpp)
+  add_dependencies(${plugin} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+  target_link_libraries(${plugin} ${GAZEBO_LIBRARIES} ${catkin_LIBRARIES})
+endforeach()
 
-add_library(fire_extinguish SHARED src/fire_extinguish.cpp)
-target_link_libraries(fire_extinguish ${GAZEBO_LIBRARIES} ${catkin_LIBRARIES})
-
-install(TARGETS fire_plugin fire_extinguish
+install(TARGETS catapult_plugin fire_plugin fire_extinguish
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
 )

@@ -1,22 +1,24 @@
+<?xml version="1.0"?>
 <sdf version="1.6">
   <model name="fire">
     <static>true</static>
     <link name="fire_link">
       <visual name="fire_visual">
-        <geometry>
-          <sphere>
-            <radius>0.3</radius>
-          </sphere>
-        </geometry>
-        <material>
-          <script>
-            <uri>model://fire/materials/scripts</uri>
-            <name>Gazebo/Fire</name>
-          </script>
-          <emissive>1 0.3 0.1 1</emissive>
-        </material>
+        <cast_shadows>false</cast_shadows>
+        <geometry><mesh><uri>model://firebot_description/meshes/flame.dae</uri></mesh></geometry>
       </visual>
+      <collision name="fire_collision">
+        <pose>0 0 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.25</radius><length>0.7</length></cylinder></geometry>
+      </collision>
+      <!-- Reports to fire_plugin when a ball touches the fire -->
+      <sensor name="fire_sensor" type="contact">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <contact><collision>fire_collision</collision></contact>
+        <plugin name="extinguish_fire" filename="libfire_extinguish.so"/>
+      </sensor>
     </link>
+    <plugin name="fire_plugin" filename="libfire_plugin.so"/>
   </model>
 </sdf>
-
