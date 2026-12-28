@@ -1,32 +1,21 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>firebot_control</name>
-  <version>0.0.1</version>
-  <description>Fire control plugin for Gazebo</description>
+  <version>0.1.0</version>
+  <description>Gazebo plugins for the firebot: catapult, fire, and ball-on-fire contact</description>
 
   <maintainer email="pranavjh@umich.edu">Pranav Jha</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>catkin</buildtool_depend>
-
-  <build_depend>roscpp</build_depend>
-  <build_depend>rospy</build_depend>
-  <build_depend>sensor_msgs</build_depend>
-  <build_depend>std_msgs</build_depend>
-
-  <build_export_depend>roscpp</build_export_depend>
-  <build_export_depend>rospy</build_export_depend>
-  <build_export_depend>sensor_msgs</build_export_depend>
-  <build_export_depend>std_msgs</build_export_depend>
-
-  <exec_depend>roscpp</exec_depend>
-  <exec_depend>rospy</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>std_msgs</exec_depend>
+  <build_depend>message_generation</build_depend>
+  <exec_depend>message_runtime</exec_depend>
 
   <depend>gazebo_ros</depend>
+  <depend>roscpp</depend>
+  <depend>std_msgs</depend>
 
   <export>
+    <gazebo_ros plugin_path="${prefix}/lib"/>
   </export>
 </package>
-
